@@ -6,3 +6,9 @@ export async function listarGeneros() : Promise<Genero[]> {
 
     return resposta.data;
 }
+
+export async function cadastrarGenero(nome: string) {
+    const resposta = await api.post("Genero", {nome})
+
+    return resposta.data;
+}

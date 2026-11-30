@@ -1,12 +1,9 @@
 import type { RespostaLogin } from "../types/auth";
+import type { usuario } from "../types/usuario";
 
 export function salvarSessao(dados: RespostaLogin){
     sessionStorage.setItem("token", dados.token);
-    sessionStorage.setItem("usuario", JSON.stringify({
-        nome: dados.usuario.nome,
-        email: dados.usuario.email,
-        tipoUsuario: dados.usuario.tipoUsuario
-    }));
+    sessionStorage.setItem("usuario", JSON.stringify(dados.usuario));
     sessionStorage.setItem("expiracaoUtc", dados.expiracaoUtc);
 }
 
@@ -17,7 +14,7 @@ export function obterToken(){
 export function obterUsuario(){
     const usuario = sessionStorage.getItem("usuario")
 
-    return usuario ? JSON.parse(usuario) : null
+    return usuario ? JSON.parse(usuario) as usuario : null
 }
 
 export function encerrarSessao(){

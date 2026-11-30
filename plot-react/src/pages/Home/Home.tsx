@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import type { Genero } from "../../types/genero";
 import type { Filme } from "../../types/filme";
 import { listarFilmes } from "../../api/filme";
-import { listarGeneros } from "../../api/genos";
+import { listarGeneros } from "../../api/generos";
 import CardFilme from "../../components/CardFilme";
 
 function Home() {
@@ -102,7 +102,7 @@ function Home() {
                 <section
                     className="filme-destaque"
                     style={{
-                        backgroundImage: filmeDestaque?.urlImagem ? `linear-gradient(to right, #040311 10%, transparent 100%), url("${filmeDestaque.urlImagem})` : "none",
+                        backgroundImage: filmeDestaque?.urlImagem ? `linear-gradient(to right, #040311 10%, transparent 100%), url("${filmeDestaque.urlImagem}")` : "none",
                         backgroundSize: "cover",
                         backgroundPosition: "center"
                     }}
@@ -182,7 +182,7 @@ function Home() {
                         return null
 
                     return (
-                        <section className="secao-filme" key={genero.idGenero}>
+                        <section className="secao-filmes" key={genero.idGenero}>
                             <div className="titulo-secao">
                                 <h2>{genero.nome}</h2>
 
@@ -192,7 +192,7 @@ function Home() {
                             <div className="lista-horizontal">
                                 {
                                     filmesDoGenero.map((filme) => (
-                                        <article className="filme-horizontal" key={filme.idFilme} style={{ backgroundImage: filme.urlImagem ? `url(${filme.urlImagem})` : "none", backgroundColor: "var(--campo" }}>
+                                        <article className="filme-horizontal" key={filme.idFilme} style={{ backgroundImage: filme.urlImagem ? `url("${filme.urlImagem}")` : "none", backgroundColor: "var(--campo)" }}>
                                             <div className="">
                                                 <h3>{filme.titulo}</h3>
                                                 <small>{filme.dataLancamento.substring(0, 4)}</small>

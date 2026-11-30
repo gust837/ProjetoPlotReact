@@ -6,10 +6,9 @@ import "./Filmes.css";
 import React, { useEffect, useState } from "react";
 import type { Filme } from "../../types/filme";
 import { cadastrarFilme, editarFilme, excluirFilme, listarFilmes } from "../../api/filme";
-import { listarGeneros } from "../../api/genos";
+import { cadastrarGenero, listarGeneros } from "../../api/generos";
 import type { Genero } from "../../types/genero";
 import { obterUsuario } from "../../services/sesseaoService";
-import { data, useAsyncError } from "react-router-dom";
 
 function Filmes() {
     const [titulo, setTitulo] = useState("");
@@ -23,17 +22,20 @@ function Filmes() {
     const [filmes, setFilmes] = useState<Filme[]>([])
     const [generos, setGeneros] = useState<Genero[]>([])
 
+    const [popupGenero, setPopupGenero] = useState(false);
+    const [nomeGenero, setNomeGenero] = useState("");
+
     const [busca, setBusca] = useState("");
     const [ano, setAno] = useState("");
 
     const usuario = obterUsuario();
 
-    const ehAdmin = usuario?.tipoUsuario === "admin";
+    const ehAdmin = usuario?.tipoUsuario === "Admin";
 
     useEffect(() => {
         async function carregarDados() {
             try {
-                const respostaFilmes = await listarFilmes();
+                const respostaFilmes = await listarFilmes(1, 100);
                 const respostaGeneros = await listarGeneros();
 
                 setFilmes(respostaFilmes.itens);
@@ -128,7 +130,7 @@ function Filmes() {
             limparFormulario();
         }
         catch (erro) {
-            console.error("Erro ao cadastrar filme.", erro);
+            console.error("Erro ao salvar filme.", erro);
             alert("Não foi possível cadastrar o filme.")
         }
     }
@@ -148,7 +150,7 @@ function Filmes() {
         const campoPoster = document.getElementById("poster") as HTMLInputElement;
 
         if (campoPoster)
-            campoPoster.value === "";
+            campoPoster.value = "";
 
         window.scrollTo({ top: 0, behavior: "smooth" })
     }
@@ -174,6 +176,30 @@ function Filmes() {
         catch (erro) {
             console.error("Erro ao excluir o filme.", erro)
             alert("Erro ao excluir o filme")
+        }
+    }
+
+    async function salvarGenero(evento : React.SubmitEvent<HTMLFormElement>){
+        evento.preventDefault();
+
+        if(!nomeGenero.trim())
+            return;
+
+        try{
+            await cadastrarGenero(nomeGenero.trim());
+
+            const resposta = await listarGeneros()
+            setGeneros(resposta);
+
+            setNomeGenero("");
+            setPopupGenero(false);
+
+            alert("Genero cadastrado com sucesso.");
+        }
+        catch(erro)
+        {
+            console.log("Erro ao cadastrar genero.", erro)
+            alert("Não foi possivle cadastrar o genero.")
         }
     }
 
@@ -281,7 +307,7 @@ function Filmes() {
                             <div className="campo-formulario">
                                 <label htmlFor="generos">Gênero</label>
 
-                                <select id="generos" onChange={(e) => {
+                                <select id="generos" value="" onChange={(e) => {
                                     const id = Number(e.target.value)
 
                                     if (!generosSelecionado.includes(id)) {
@@ -310,7 +336,7 @@ function Filmes() {
                                     })}
                                 </div>
 
-                                <a href="#" className="adicionar-genero">
+                                <a href="#" className="adicionar-genero" onClick={(e) => {e.preventDefault(); setPopupGenero(true)}}>
                                     + Adicione um gênero
                                 </a>
                             </div>
@@ -389,7 +415,7 @@ function Filmes() {
 
                                         <td>{formatarDuracao(filme.duracao)}</td>
                                         {ehAdmin && (
-                                            <td className="acoes"><button type="button" className="botao-acao" title="Editar" onClick={() => selecionarFilme(filme)}><i className="fa-regular fa-open-to-square" ></i></button>
+                                            <td className="acoes"><button type="button" className="botao-acao" title="Editar" onClick={() => selecionarFilme(filme)}><i className="fa-regular fa-pen-to-square" ></i></button>
                                                 <button type="button" className="botao-acao" title="Excluir"><i className="fa-regular fa-trash-can" onClick={() => removerFilme(filme.idFilme)}></i></button>
                                             </td>
 
@@ -401,7 +427,20 @@ function Filmes() {
                     </div>
 
                 </section>
-
+                
+                {popupGenero && <div className="fundo-popup">
+                    <div className="popup-genero">
+                        <h2>Cadastrar gênero</h2>
+                        <form onSubmit={salvarGenero}>
+                            <label htmlFor="nome-genero">Nome do gênero</label>
+                            <input type="text" id="nome-genero" placeholder="Ex.: Comédia" value={nomeGenero} onChange={(e) => setNomeGenero(e.target.value)} required />
+                            <div className="botoes-popup">
+                                <button type="button" className="botao-limpar" onClick={() => {setPopupGenero(false); setNomeGenero("");}}>Cancelar</button>
+                                <button type="submit" className="botao-salvar">Salvar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>}
             </main>
         </div>
     );

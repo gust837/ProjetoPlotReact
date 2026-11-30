@@ -4,6 +4,9 @@ import Home from './pages/Home/Home'
 import RotaProtegida from './Routes/RotaProtegida'
 import Detalhes from './pages/Detalhes/Detalhes'
 import Filmes from './pages/Filmes/Filmes'
+import Usuarios from './pages/Usuario/Usuarios'
+import Perfil from './pages/Perfil/Perfil'
+import NaoEncontrada from './pages/NaoEncontrado/NaoEncontrado'
 
 function App() {
 
@@ -16,7 +19,15 @@ function App() {
           <Route path="/home" element={<Home/>}/>
           <Route path="/detalhes/:id" element={<Detalhes/>}></Route>
           <Route path="/filmes" element={<Filmes/>}></Route>
+          <Route path="/perfil" element={<Perfil/>}></Route>
         </Route>
+
+        <Route element={<RotaProtegida perfilPermitido="Admin"/>}>
+          <Route path='/usuarios' element={<Usuarios/>}></Route>
+        </Route>
+
+        <Route path="*" element={<NaoEncontrada/>}/>
+        
       </Routes>
     </BrowserRouter>
   )
